@@ -1,7 +1,7 @@
 # Sign-Safe as a business
 
 ## Customer
-US/UK/India freelancers and consultants (≈70M in the US alone), agency owners and small businesses that sign client, vendor and SaaS contracts without in-house counsel.
+US/UK/India freelancers and consultants (Upwork estimated 64M US freelancers in 2023), agency owners and small businesses that sign client, vendor and SaaS contracts without in-house counsel.
 
 ## Pain
 - A lawyer review costs $300–$500/hour; most people skim and sign.
