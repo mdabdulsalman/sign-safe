@@ -22,10 +22,14 @@ Most AI contract tools upload your contract to their servers. NDAs often forbid 
 
 The panel always shows what happened, for example *"Scanned on your device. Your contract never left this computer."*
 
-AI findings are **verified**: if the model quotes text that isn't actually in the document, Sign-Safe drops it and tells you.
+AI findings are **verified**: if the model quotes text that isn't actually in the document, Sign-Safe drops it and tells you. The AI also **can't set severity**: it must file each finding under one of the fixed risk categories, and the category decides High / Medium / Low (see "How risk is rated" in the panel). Definitions, protective clauses and boilerplate are ignored.
+
+**Contracts vs terms of service.** Sign-Safe detects whether you're looking at a negotiable contract or a consumer terms-of-service page. Contracts get negotiation advice and a ready-to-send email; terms of service get "what it means for you" and verdicts like "Worth knowing before you agree". A switch at the top corrects the guess.
 
 ## What it catches
-Automatic renewal · long exit notice · one-sided termination · unlimited liability · missing liability cap · broad indemnity · IP grabs (incl. pre-existing work) · IP before payment · non-compete · non-solicit · exclusivity · Net 60/90 payment · "sole discretion" approval · withheld payments / set-off · unilateral changes · unlimited revisions · forced arbitration & class-action waiver · jury waiver · exclusive venue · penalties / early-termination fees · personal guarantees · perpetual confidentiality · no late-payment protection.
+**Contracts:** Automatic renewal · long exit notice · one-sided termination · unlimited liability · missing liability cap · broad indemnity · IP grabs (incl. pre-existing work) · IP before payment · non-compete · non-solicit · exclusivity · Net 60/90 payment · "sole discretion" approval · withheld payments / set-off · unilateral changes · unlimited revisions · forced arbitration & class-action waiver · jury waiver · exclusive venue · penalties / early-termination fees · personal guarantees · perpetual confidentiality · no late-payment protection.
+
+**Terms of service:** broad licence to your content · account suspension/closure · terms that change anytime · indemnity · forced arbitration · and the general checks above that apply.
 
 ## Install (developer mode)
 1. Download or clone this repo.
