@@ -25,7 +25,7 @@ async function updateNanoLine() {
     available: '✓ Chrome built-in AI is ready on this computer.',
     downloadable: 'Chrome built-in AI can be used. Chrome downloads the model once, on first use.',
     downloading: 'Chrome is downloading its built-in AI model…',
-    unavailable: 'This computer can\'t run Chrome\'s built-in AI (it needs 16 GB RAM or a GPU). Sign-Safe will use its clause rules.',
+    unavailable: 'Chrome\'s built-in AI is off or not supported here. Turn on "On-device AI" in chrome://settings/ai (needs 16 GB RAM or a GPU). Until then Sign-Safe uses its clause rules.',
     unsupported: 'This Chrome version has no built-in AI. Sign-Safe will use its clause rules. Update Chrome to 138+ for AI.',
   }[s] || '';
   return s;

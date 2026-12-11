@@ -283,9 +283,9 @@ function sameTopic(a, b) {
 
 export function rulesSummary(findings, sc) {
   if (!findings.length) return 'No common red flags found. Still read the payment, scope and termination sections yourself.';
-  const high = findings.filter((f) => f.severity === 'high').map((f) => f.title.toLowerCase());
+  const high = findings.filter((f) => f.severity === 'high').map((f) => f.title);
   const n = findings.length;
-  return `${sc.verdict}. Found ${n} issue${n === 1 ? '' : 's'}` + (high.length ? `, the most serious: ${[...new Set(high)].slice(0, 3).join(', ')}.` : '.');
+  return `${sc.verdict}. Found ${n} issue${n === 1 ? '' : 's'}` + (high.length ? `, the most serious: ${[...new Set(high)].slice(0, 3).join('; ')}.` : '.');
 }
 
 export function negotiationEmail(findings, { counterparty = 'there', me = '' } = {}) {

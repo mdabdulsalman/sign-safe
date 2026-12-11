@@ -23,7 +23,7 @@ export async function readFile(file) {
       pages.push(out);
     }
     await doc.destroy();
-    const text = pages.join('\n\n').replace(/[ \t]+\n/g, '\n');
+    const text = joinWrappedLines(pages.join('\n\n').replace(/[ \t]+\n/g, '\n'));
     if (text.replace(/\s/g, '').length < 50) throw new Error('This PDF has no selectable text (it may be a scan). Try a text-based PDF.');
     return { title: name, text, pages: pages.length };
   }
@@ -33,4 +33,21 @@ export async function readFile(file) {
     return { title: name, text };
   }
   throw new Error('Unsupported file. Use PDF, TXT, MD or HTML. For Word files, save as PDF first.');
+}
+
+// PDFs break sentences across lines. Re-join lines unless the previous one ends a sentence
+// or the next one starts a numbered heading, so each clause stays in one piece.
+export function joinWrappedLines(text) {
+  const lines = text.split('\n');
+  let out = '';
+  for (let i = 0; i < lines.length; i++) {
+    const cur = lines[i];
+    out += cur;
+    const next = lines[i + 1];
+    if (next === undefined) break;
+    const ends = /[.;:!?]["'\u201D)]?\s*$/.test(cur) || !cur.trim() || !next.trim();
+    const heading = /^\s*(\d+(\.\d+)*[.)]|[A-Z][A-Z ]{3,}$|section\s+\d)/i.test(next);
+    out += ends || heading ? '\n' : ' ';
+  }
+  return out;
 }
