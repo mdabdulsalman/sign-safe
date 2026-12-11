@@ -119,3 +119,46 @@ test('verdicts stay gentle: no alarmist wording anywhere', async () => {
   const { VERDICTS } = await import('../src/lib/rules.js');
   for (const v of Object.values(VERDICTS).flat()) assert.doesNotMatch(v, /do not|don't|never|danger|one-sided|refuse|walk away/i);
 });
+
+// ---------- explanations must match what the clause actually says ----------
+test('indemnity: fault-limited is Low with an accurate explanation; broad stays a real risk', () => {
+  const limited = "To the extent allowed by applicable law, you'll indemnify the provider for any third-party legal proceedings arising out of or relating to your unlawful use of the services or breach of these terms.";
+  const f1 = runRules(limited, { docType: 'tos' }).find((x) => x.id === 'broad_indemnity');
+  assert.equal(f1.severity, 'low');
+  assert.doesNotMatch(f1.why, /did not cause/);
+  const broad = 'Contractor shall indemnify, defend and hold harmless Company from any and all claims arising out of or in any way related to this Agreement, regardless of whether Company was negligent.';
+  const f2 = runRules(broad).find((x) => x.id === 'broad_indemnity');
+  assert.equal(f2.severity, 'high');
+  assert.match(f2.why, /did not cause/);
+  const mutual = 'Each party shall indemnify the other party from claims arising out of its own breach of this Agreement or its gross negligence.';
+  assert.equal(runRules(mutual).filter((x) => x.id === 'broad_indemnity').length, 0);
+});
+
+test('account suspension: only-if-you-break-the-rules is Low; at-will stays Medium', () => {
+  const cond = 'The provider may suspend or terminate your access to the services or delete your account if any of these things happen:\nyou materially or repeatedly breach these terms\nwe are required to by law';
+  assert.equal(runRules(cond, { docType: 'tos' }).find((x) => x.id === 'account_termination').severity, 'low');
+  const atWill = 'We may suspend or terminate your account at any time for any reason without notice.';
+  const f = runRules(atWill, { docType: 'tos' }).find((x) => x.id === 'account_termination');
+  assert.equal(f.severity, 'medium');
+  assert.match(f.why, /discretion/);
+});
+
+test('negations, caps, mutual terms and non-exclusive are not flagged', () => {
+  const none = (t, id, docType = 'contract') => assert.equal(runRules(t, { docType }).filter((x) => x.id === id).length, 0, t);
+  none('This is a non-exclusive engagement and Contractor may work with other clients.', 'exclusivity');
+  none('Client will not withhold payment for any undisputed amount owed.', 'withhold_payment');
+  none('Either party may terminate this Agreement at any time with thirty days written notice to the other party.', 'one_sided_termination');
+  none('Contractor shall be liable for all damages caused by its breach, limited to the fees paid in the prior twelve months.', 'unlimited_liability');
+});
+
+test('terms that change with advance notice are Low; without notice stay a risk', () => {
+  const withNotice = 'We may update these terms from time to time, and we will provide reasonable advance notice before material changes take effect.';
+  assert.equal(runRules(withNotice, { docType: 'tos' }).find((x) => x.id === 'unilateral_changes').severity, 'low');
+  const noNotice = 'Company may modify these terms at any time without prior notice by posting an updated version.';
+  assert.equal(runRules(noNotice).find((x) => x.id === 'unilateral_changes').severity, 'high');
+});
+
+test('auto-renewal explanation quotes the actual notice period', () => {
+  const f = runRules('This Agreement will automatically renew for successive one-year terms unless either party gives thirty (30) days notice.').find((x) => x.id === 'auto_renewal');
+  assert.match(f.why, /thirty days/);
+});

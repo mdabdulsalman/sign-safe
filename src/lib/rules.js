@@ -234,11 +234,15 @@ export function runRules(text, { docType = 'contract' } = {}) {
         const key = rule.id + ':' + sent.start;
         if (seen.has(key) || seen.has(rule.id + ':any:' + sent.start)) continue;
         seen.add(key);
-        findings.push({
+        const base = {
           id: rule.id, title: rule.title, severity: severityFor(rule, docType),
           quote: clip(sent.text), start: sent.start, end: sent.end,
           why: (docType === 'tos' && rule.tosWhy) || rule.why, ask: rule.ask, source: 'rules',
-        });
+        };
+        // A clause ending in ":" introduces a list; read the list too.
+        const ctx = /:\s*$/.test(sent.text) ? sent.text + ' ' + text.slice(sent.end, sent.end + 500) : sent.text;
+        const refined = refineFinding(rule.id, ctx, docType, base);
+        if (refined) findings.push(refined);
       }
     }
   }
@@ -363,6 +367,65 @@ function normWithMap(text) {
   return { s, map };
 }
 
+// ---------- Read what the clause actually says ----------
+// Rules match a clause type; REFINE then looks at the wording of that clause and adjusts
+// severity and explanation so we never describe a worst case the text doesn't contain.
+// Returning null means "this clause is fine on closer reading" and drops the finding.
+const FAULT_LIMITED = /\b(your|its|his|her|their|contractor['\u2019]s|customer['\u2019]s|user['\u2019]s)\s+(own\s+)?(unlawful|illegal|wrongful|negligen|gross\s+negligen|wilful|willful|breach|violation|misuse|misconduct|infringement)|\b(caused\s+by|resulting\s+from|to\s+the\s+extent\s+(caused\s+by|arising\s+from))\s+(your|its|the\s+indemnifying)/i;
+const BROAD_SCOPE = /\b(any\s+and\s+all|regardless\s+of|whether\s+or\s+not|even\s+if|irrespective\s+of)\b/i;
+const MUTUAL = /\b(each\s+party|either\s+party|both\s+parties|mutual(ly)?)\b/i;
+const NOTICE_FIRST = /\b(advance|prior|reasonable)\s+notice\b|\bnotify\s+you\b|\bwill\s+(tell|inform|email)\s+you\b/i;
+const AT_WILL = /\b(at\s+any\s+time|for\s+any\s+reason|without\s+(prior\s+)?(notice|cause|reason)|sole\s+discretion|with\s+or\s+without\s+cause)\b/i;
+const CONDITIONAL = /\b(if|where|in\s+the\s+event)\b[^.]{0,80}\b(breach|violat|unlawful|illegal|harm|fraud|abuse|required\s+by\s+law|court\s+order)/i;
+const CAPPED = /\b(limited\s+to|shall\s+not\s+exceed|will\s+not\s+exceed|up\s+to\s+(the\s+)?(amount|fees)|capped\s+at)\b/i;
+const NEGATED = (re) => new RegExp('\\b(not|never|no)\\s+(\\w+\\s+){0,2}' + re, 'i');
+
+export const REFINE = {
+  broad_indemnity(t, docType, f) {
+    if (MUTUAL.test(t) && FAULT_LIMITED.test(t)) return null; // mutual and fault-based: standard
+    if (FAULT_LIMITED.test(t) && !BROAD_SCOPE.test(t.replace(/claims,\s*losses[^.]*/i, ''))) {
+      return { ...f, title: 'Indemnity for your own breach or misuse', severity: 'low',
+        why: 'You cover their costs only when a claim comes from your own breach, misuse or unlawful conduct. This is common and usually fair.',
+        ask: 'Make it mutual: each party indemnifies the other for claims caused by its own breach or misconduct.' };
+    }
+    if (FAULT_LIMITED.test(t)) {
+      return { ...f, severity: docType === 'tos' ? 'medium' : 'medium',
+        why: 'It is tied to your conduct, but the wording ("any and all", "regardless") may stretch it to claims you did not cause. Worth narrowing.' };
+    }
+    return f; // broad and not tied to your fault: the real risk
+  },
+  unlimited_liability(t, _d, f) { return CAPPED.test(t) ? null : f; },
+  one_sided_termination(t, _d, f) { return MUTUAL.test(t) ? null : f; },
+  exclusivity(t, _d, f) { return /\bnon-?\s?exclusive/i.test(t) && !/\bexclusive\s+(basis|provider)/i.test(t.replace(/non-?\s?exclusive\s+\w+/gi, '')) ? null : f; },
+  withhold_payment(t, _d, f) { return NEGATED('(withhold|suspend|delay|set)').test(t) ? null : f; },
+  unilateral_changes(t, docType, f) {
+    if (NEGATED('(modify|amend|change|update|revise)').test(t)) return null;
+    if (NOTICE_FIRST.test(t) && !/\bwithout\s+(prior\s+)?notice\b/i.test(t)) {
+      return { ...f, severity: 'low', title: 'Terms can change, with notice',
+        why: 'They can update the terms, but say they will notify you first. You can review the changes or stop using it.' };
+    }
+    return f;
+  },
+  account_termination(t, _d, f) {
+    if (CONDITIONAL.test(t) && !AT_WILL.test(t)) {
+      return { ...f, severity: 'low', title: 'Account can be suspended if you break the rules',
+        why: 'They can suspend or close your account, but only for reasons like breaking the terms, legal requirements or harm to others. This is standard.' };
+    }
+    if (AT_WILL.test(t)) return { ...f, why: 'They can suspend or close your account at their discretion. Keep your own backups of anything important stored there.' };
+    return { ...f, why: 'They can suspend or close your account. Keep your own backups of anything important stored there.' };
+  },
+  auto_renewal(t, _d, f) {
+    const m = t.match(/\b(\d{1,3}|thirty|sixty|ninety)\s*(\(\d+\)\s*)?days['\u2019]?\s+(prior\s+)?(written\s+)?notice/i);
+    if (m) return { ...f, why: `It renews by itself unless you give ${m[1].toLowerCase()} days' notice. Put that date in your calendar or ask for renewal by mutual agreement.` };
+    return f;
+  },
+};
+
+export function refineFinding(id, text, docType, f) {
+  const fn = REFINE[id];
+  return fn ? fn(text, docType, f) : f;
+}
+
 // ---------- Document type ----------
 // Consumer terms of service can't be negotiated, so they get different verdicts and checks.
 export function detectDocType(text) {
@@ -400,7 +463,9 @@ export function classifyAIFinding(f, docType = 'contract') {
     let sev = severityFor(rule, docType);
     // High only when the quote really contains the language of that high-risk category.
     if (sev === 'high' && !rule.patterns.some((p) => new RegExp(p.source, p.flags.replace('g', '')).test(quote))) sev = 'medium';
-    return { ...f, category: rule.id, severity: sev, why: f.why || rule.why, ask: rule.ask };
+    const refined = refineFinding(rule.id, quote, docType, { ...f, category: rule.id, severity: sev, why: f.why || rule.why, ask: rule.ask });
+    if (!refined) return null;
+    return { ...refined, title: f.title || refined.title };
   }
   const aiSev = ['medium', 'low'].includes(f.severity) ? f.severity : 'medium';
   return { ...f, category: 'other', severity: aiSev }; // uncategorised: never High
