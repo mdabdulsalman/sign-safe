@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign-Safe</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<header class="top">
+  <img src="../../icons/icon48.png" alt="" class="logo">
+  <div class="brand"><strong>Sign-Safe</strong><span>Read the fine print before you sign</span></div>
+  <button id="btn-settings" class="icon-btn" title="Settings" aria-label="Settings">⚙</button>
+</header>
+
+<div id="privacy" class="privacy" aria-live="polite">
+  <span class="lock">🔒</span><span id="privacy-text">Private mode: everything runs on this computer.</span>
+</div>
+
+<section id="input" class="card">
+  <button id="btn-page" class="primary">Check this page</button>
+  <div class="row">
+    <label class="ghost file-btn">Open PDF / TXT<input id="file" type="file" accept=".pdf,.txt,.md,.html,.htm,application/pdf,text/plain" hidden></label>
+    <button id="btn-paste" class="ghost">Paste text</button>
+  </div>
+  <div id="drop" class="drop">or drop a contract file here</div>
+  <div id="paste-box" hidden>
+    <textarea id="paste" rows="7" placeholder="Paste the contract text here…"></textarea>
+    <button id="btn-paste-go" class="primary small">Check pasted text</button>
+  </div>
+  <p class="hint">Tip: select a clause on any page, right-click, then "Check selected text with Sign-Safe".</p>
+</section>
+
+<section id="status" class="status" hidden>
+  <div class="spinner"></div><span id="status-text">Reading…</span>
+</section>
+
+<section id="error" class="error" hidden></section>
+
+<section id="results" hidden>
+  <div class="card scorecard">
+    <div id="ring" class="ring" style="--v:0"><span id="score">0</span><small>risk</small></div>
+    <div class="verdict">
+      <div id="verdict" class="verdict-title"></div>
+      <div id="doc-title" class="doc-title"></div>
+      <div id="counts" class="counts"></div>
+    </div>
+  </div>
+  <div class="card summary">
+    <div class="label">In plain English</div>
+    <p id="summary"></p>
+    <div id="engine" class="engine"></div>
+  </div>
+  <div class="actions">
+    <button id="btn-email" class="primary small">✉ Copy negotiation email</button>
+    <button id="btn-report" class="ghost small">⬇ Report</button>
+    <button id="btn-reset" class="ghost small">New check</button>
+  </div>
+  <div class="filters" id="filters">
+    <button data-f="all" class="chip on">All</button>
+    <button data-f="high" class="chip">High</button>
+    <button data-f="medium" class="chip">Medium</button>
+    <button data-f="low" class="chip">Low</button>
+  </div>
+  <ol id="findings" class="findings"></ol>
+  <p class="disclaimer">Sign-Safe flags common risks to help you negotiate. It is not legal advice. For large or unusual deals, talk to a lawyer.</p>
+</section>
+
+<dialog id="settings">
+  <form method="dialog" class="settings">
+    <h2>Settings</h2>
+    <fieldset>
+      <legend>How should Sign-Safe analyse contracts?</legend>
+      <label class="opt"><input type="radio" name="mode" value="auto" checked>
+        <span><b>Private (recommended)</b><br>Clause rules plus Chrome's built-in AI, all on this computer. Nothing leaves your browser.</span></label>
+      <label class="opt"><input type="radio" name="mode" value="rules">
+        <span><b>Rules only</b><br>Instant, works on any computer, no AI.</span></label>
+      <label class="opt"><input type="radio" name="mode" value="byok">
+        <span><b>Use my own AI key</b><br>Smarter review. The text goes straight from your browser to the provider you pick, and never to us.</span></label>
+    </fieldset>
+    <div id="nano-status" class="nano"></div>
+    <div id="byok" class="byok" hidden>
+      <label>Provider
+        <select id="provider">
+          <option value="gemini">Google Gemini</option>
+          <option value="openai">OpenAI</option>
+          <option value="anthropic">Anthropic Claude</option>
+        </select>
+      </label>
+      <label>API key <input id="key" type="password" autocomplete="off" placeholder="Paste your key"></label>
+      <div class="row">
+        <button id="btn-models" type="button" class="ghost small">Connect &amp; load models</button>
+        <button id="btn-forget" type="button" class="ghost small danger">Forget key</button>
+      </div>
+      <label>Model <select id="model"><option value="">Load models first</option></select></label>
+      <p class="hint">Your key is stored only in this browser's extension storage. Sign-Safe asks Chrome for permission to reach this one provider when you connect.</p>
+    </div>
+    <label>Your name (for the email) <input id="me" type="text" placeholder="Optional"></label>
+    <div class="row end"><button value="close" class="primary small">Done</button></div>
+    <details class="privacy-details">
+      <summary>Privacy promise</summary>
+      <ul>
+        <li>Sign-Safe has no server. It never sends your contract to us.</li>
+        <li>Contract text is held in memory only while this panel is open. It is never saved.</li>
+        <li>No analytics, no tracking, no remote code.</li>
+        <li>Page access only when you click the icon or the right-click menu.</li>
+      </ul>
+    </details>
+  </form>
+</dialog>
+
+<script type="module" src="panel.js"></script>
+</body>
+</html>
