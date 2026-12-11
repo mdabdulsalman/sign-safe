@@ -1,12 +1,20 @@
 // AI review: on-device Gemini Nano first, bring-your-own-key cloud as opt-in.
 // The extension never talks to any server of its own. In BYOK mode text goes
 // straight from this browser to the provider the user chose.
-import { locateQuote } from './rules.js';
+import { locateQuote, RULES, AI_CATEGORIES, AI_KINDS, classifyAIFinding } from './rules.js';
 
-const SYSTEM = `You are a careful contract reviewer protecting a freelancer or small business owner who is about to sign.
-Find clauses that are risky or one-sided for the signer. For each, copy the exact clause text as "quote" (verbatim, no paraphrasing),
-give a short "title", "severity" (high, medium or low), "why" (one plain-English sentence on the real-world consequence),
-and "ask" (replacement wording the signer can propose). Only report real risks that appear in the text. If none, return an empty list.`;
+const CATEGORY_GUIDE = RULES.map((r) => `- ${r.id}: ${r.title}`).join('\n') + '\n- other: a real risk that fits none of the above';
+
+const SYSTEM = `You are a careful reviewer protecting a person or small business who is about to agree to a contract or terms of service.
+Find clauses that are risky or one-sided for them. For each, copy the exact clause text as "quote" (verbatim, no paraphrasing),
+give a short "title", a "category" from the list below, a "kind", "why" (one plain-English sentence on the real-world consequence),
+and "ask" (replacement wording they could propose).
+"kind" must be one of: risk (creates an obligation, cost or loss of rights for them), definition (explains what a word means),
+protective (protects them, e.g. "your content remains yours"), boilerplate (standard legal housekeeping such as severability or no-waiver),
+explanation (describes how the service works). Only "risk" items matter; do not pad the list.
+Categories:
+${CATEGORY_GUIDE}
+If there are no real risks, return an empty list.`;
 
 const FINDINGS_SCHEMA = {
   type: 'object',
@@ -17,19 +25,21 @@ const FINDINGS_SCHEMA = {
         type: 'object',
         properties: {
           title: { type: 'string' },
+          category: { type: 'string', enum: AI_CATEGORIES },
+          kind: { type: 'string', enum: AI_KINDS },
           severity: { type: 'string', enum: ['high', 'medium', 'low'] },
           quote: { type: 'string' },
           why: { type: 'string' },
           ask: { type: 'string' },
         },
-        required: ['title', 'severity', 'quote', 'why', 'ask'],
+        required: ['title', 'category', 'kind', 'severity', 'quote', 'why', 'ask'],
       },
     },
   },
   required: ['findings'],
 };
 
-const SUMMARY_PROMPT = (text) => `In at most 3 short sentences of plain English, say what this agreement is, what the signer must deliver or pay, and the single biggest risk for the signer.\n\nAGREEMENT:\n${text}`;
+const SUMMARY_PROMPT = (text) => `In at most 3 short sentences of plain English, say what this document is, what the person agreeing must do or pay, and the single biggest risk for them.\n\nAGREEMENT:\n${text}`;
 
 const LM_OPTS = { expectedInputs: [{ type: 'text', languages: ['en'] }], expectedOutputs: [{ type: 'text', languages: ['en'] }] };
 
@@ -52,24 +62,27 @@ export function chunk(text, size = 3500) {
   return out;
 }
 
-// Keep only findings whose quote really exists in the contract.
-export function verify(text, raw, source) {
+// Keep only findings whose quote really exists in the document, then let fixed criteria
+// (not the model) decide severity, and drop definitions, protective clauses and boilerplate.
+export function verify(text, raw, source, docType = 'contract') {
   const kept = [];
-  let dropped = 0;
+  let dropped = 0, notRisks = 0;
   for (const f of raw || []) {
     const loc = locateQuote(text, f.quote);
     if (!loc) { dropped++; continue; }
+    const c = classifyAIFinding({ ...f, quote: loc.text }, docType);
+    if (!c) { notRisks++; continue; }
     kept.push({
-      id: 'ai_' + kept.length, title: String(f.title || 'Risky clause').slice(0, 80),
-      severity: ['high', 'medium', 'low'].includes(f.severity) ? f.severity : 'medium',
+      id: 'ai_' + kept.length, title: String(c.title || 'Risky clause').slice(0, 80), category: c.category,
+      severity: c.severity,
       quote: loc.text.length > 420 ? loc.text.slice(0, 419) + '…' : loc.text, start: loc.start, end: loc.end,
-      why: String(f.why || ''), ask: String(f.ask || ''), source,
+      why: String(c.why || ''), ask: String(c.ask || ''), source,
     });
   }
-  return { findings: kept, dropped };
+  return { findings: kept, dropped, notRisks };
 }
 
-export async function analyzeOnDevice(text, { onProgress = () => {}, maxChunks = 10 } = {}) {
+export async function analyzeOnDevice(text, { onProgress = () => {}, maxChunks = 10, docType = 'contract' } = {}) {
   const session = await LanguageModel.create({
     ...LM_OPTS,
     initialPrompts: [{ role: 'system', content: SYSTEM }],
@@ -94,7 +107,7 @@ export async function analyzeOnDevice(text, { onProgress = () => {}, maxChunks =
       summary = (await s.prompt(SUMMARY_PROMPT(text.slice(0, 6000)))).trim();
       s.destroy();
     } catch {}
-    return { ...verify(text, raw, 'on-device AI'), summary, model: 'Chrome built-in AI (Gemini Nano), on your device' };
+    return { ...verify(text, raw, 'on-device AI', docType), summary, model: 'Chrome built-in AI (Gemini Nano), on your device' };
   } finally { session.destroy(); }
 }
 
@@ -144,10 +157,10 @@ function versionDesc(a, b) {
   return a.localeCompare(b);
 }
 
-export async function analyzeCloud(text, { provider, key, model, onProgress = () => {} }) {
+export async function analyzeCloud(text, { provider, key, model, onProgress = () => {}, docType = 'contract' }) {
   const body = text.slice(0, 120000);
   onProgress({ stage: 'review', done: 0, total: 1 });
-  const userMsg = `Review this agreement. Return JSON: {"findings":[...], "summary":"<=3 plain sentences: what it is, what the signer must do, biggest risk"}.\n\nAGREEMENT:\n${body}`;
+  const userMsg = `Review this document. Return JSON: {"findings":[{title, category, kind, severity, quote, why, ask}], "summary":"<=3 plain sentences: what it is, what the person must do, biggest risk"}.\n\nAGREEMENT:\n${body}`;
   let json;
   if (provider === 'gemini') {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
@@ -176,8 +189,8 @@ export async function analyzeCloud(text, { provider, key, model, onProgress = ()
     if (!r.ok) throw new Error(await errText(r));
     json = safeJSON(((await r.json()).content || []).map((c) => c.text || '').join(''));
   } else throw new Error('Unknown provider');
-  const { findings, dropped } = verify(text, json?.findings, PROVIDERS[provider].label);
-  return { findings, dropped, summary: String(json?.summary || ''), model: `${PROVIDERS[provider].label} · ${model} (your key)` };
+  const { findings, dropped, notRisks } = verify(text, json?.findings, PROVIDERS[provider].label, docType);
+  return { findings, dropped, notRisks, summary: String(json?.summary || ''), model: `${PROVIDERS[provider].label} · ${model} (your key)` };
 }
 
 function anthropicHeaders(key) {
