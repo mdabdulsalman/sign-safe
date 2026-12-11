@@ -20,7 +20,7 @@ Most AI contract tools upload your contract to their servers. NDAs often forbid 
 | Rules only | 21 clause rules | Nothing |
 | Your own key | Rules + Gemini / OpenAI / Claude with *your* API key | The text, straight to the provider you picked. Never to us. |
 
-The panel always shows what happened, for example *"Checked on this computer. Bytes sent anywhere: 0."*
+The panel always shows what happened, for example *"Scanned on your device. Your contract never left this computer."*
 
 AI findings are **verified**: if the model quotes text that isn't actually in the document, Sign-Safe drops it and tells you.
 

@@ -36,11 +36,11 @@ function updatePrivacyPill(sent) {
   if (settings.mode === 'byok' && settings.key) {
     pill.classList.add('cloud');
     t.textContent = sent != null
-      ? `Sent ${fmtBytes(sent)} straight to ${PROVIDERS[settings.provider].label} with your key. Sent to Sign-Safe: 0 bytes.`
-      : `Your-key mode: text goes only to ${PROVIDERS[settings.provider].label}. Never to us.`;
+      ? `Sent only to ${PROVIDERS[settings.provider].label} with your key. Sign-Safe never sees your contract.`
+      : `Your-key mode: your contract goes only to ${PROVIDERS[settings.provider].label}, never to Sign-Safe.`;
   } else {
     pill.classList.remove('cloud');
-    t.textContent = sent != null ? 'Checked on this computer. Bytes sent anywhere: 0.' : 'Private mode: everything runs on this computer.';
+    t.textContent = sent != null ? 'Scanned on your device. Your contract never left this computer.' : 'Private by design: your contract stays on your device.';
   }
 }
 
@@ -107,12 +107,12 @@ async function checkActiveTab(selectionText) {
 // ---------- analysis ----------
 async function analyze(text, title, tabId) {
   const run = ++state.run;
-  Object.assign(state, { text, title, tabId, filter: 'all', summary: '', engine: '', bytesSent: 0 });
+  Object.assign(state, { text, title, tabId, filter: 'all', summary: '', aiSummary: false, engine: '', bytesSent: 0 });
   hideError();
   const ruleFindings = runRules(text);
   state.findings = mergeFindings(ruleFindings);
   state.summary = rulesSummary(state.findings, score(state.findings));
-  state.engine = 'Clause rules (on this computer)';
+  state.engine = 'Clause rules, on your device';
   render();
   updatePrivacyPill(0);
 
@@ -143,7 +143,7 @@ async function analyze(text, title, tabId) {
   hideStatus();
   if (ai) {
     state.findings = mergeFindings(ruleFindings, ai.findings);
-    if (ai.summary) state.summary = ai.summary;
+    if (ai.summary) { state.summary = ai.summary; state.aiSummary = true; }
     state.engine = `Clause rules + ${ai.model}` + (ai.dropped ? ` · ${ai.dropped} AI claim${ai.dropped > 1 ? 's' : ''} dropped because the quote wasn't in the document` : '');
   }
   render();
@@ -169,7 +169,8 @@ function render() {
   const c = { high: 0, medium: 0, low: 0 }; state.findings.forEach((f) => c[f.severity]++);
   $('counts').innerHTML = ['high', 'medium', 'low'].filter((k) => c[k]).map((k) => `<span class="tag ${k}">${c[k]} ${k}</span>`).join('') || '<span class="tag low">no flags</span>';
   $('summary').textContent = state.summary;
-  $('engine').textContent = 'Checked by: ' + state.engine;
+  $('summary-card').hidden = !state.aiSummary;
+  $('engine').textContent = 'Reviewed by: ' + state.engine;
   document.querySelectorAll('#filters .chip').forEach((b) => b.classList.toggle('on', b.dataset.f === state.filter));
   const list = state.findings.filter((f) => state.filter === 'all' || f.severity === state.filter);
   $('findings').innerHTML = list.map((f) => `
@@ -201,7 +202,7 @@ $('btn-email').onclick = async () => {
 };
 $('btn-report').onclick = () => {
   const sc = score(state.findings);
-  const md = [`# Sign-Safe report: ${state.title}`, '', `**Risk score:** ${sc.value}/100 (${sc.verdict})`, '', `**Summary:** ${state.summary}`, '', `_Checked by: ${state.engine}. ${new Date().toLocaleString()}_`, '',
+  const md = [`# Sign-Safe report: ${state.title}`, '', `**Risk score:** ${sc.value}/100 (${sc.verdict})`, '', ...(state.aiSummary ? [`**Summary:** ${state.summary}`, ''] : []), `_Reviewed by: ${state.engine}. ${new Date().toLocaleString()}_`, '',
     ...state.findings.map((f, i) => [`## ${i + 1}. ${f.title} (${f.severity})`, f.quote ? `> ${f.quote}` : '> Missing from the contract', '', f.why, '', `**Ask for:** ${f.ask}`, ''].join('\n')),
     '---', 'Not legal advice.'].join('\n');
   const a = document.createElement('a');

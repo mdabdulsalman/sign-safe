@@ -14,7 +14,7 @@
 </header>
 
 <div id="privacy" class="privacy" aria-live="polite">
-  <span class="lock">🔒</span><span id="privacy-text">Private mode: everything runs on this computer.</span>
+  <span class="lock">🔒</span><span id="privacy-text">Private by design: your contract stays on your device.</span>
 </div>
 
 <section id="input" class="card">
@@ -46,11 +46,10 @@
       <div id="counts" class="counts"></div>
     </div>
   </div>
-  <div class="card summary">
-    <div class="label">In plain English</div>
+  <div class="card summary" id="summary-card" hidden>
     <p id="summary"></p>
-    <div id="engine" class="engine"></div>
   </div>
+  <div id="engine" class="engine"></div>
   <div class="actions">
     <button id="btn-email" class="primary small">✉ Copy negotiation email</button>
     <button id="btn-report" class="ghost small">⬇ Report</button>

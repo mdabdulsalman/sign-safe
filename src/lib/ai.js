@@ -94,7 +94,7 @@ export async function analyzeOnDevice(text, { onProgress = () => {}, maxChunks =
       summary = (await s.prompt(SUMMARY_PROMPT(text.slice(0, 6000)))).trim();
       s.destroy();
     } catch {}
-    return { ...verify(text, raw, 'on-device AI'), summary, model: 'Gemini Nano (on this computer)' };
+    return { ...verify(text, raw, 'on-device AI'), summary, model: 'Chrome built-in AI (Gemini Nano), on your device' };
   } finally { session.destroy(); }
 }
 

@@ -10,7 +10,7 @@
 | 0:45–1:05 | Click the IP finding's quote → page scrolls to it | "For example, this one takes my pre-existing code and templates. Sign-Safe explains why that matters, and gives me safer wording to ask for." |
 | 1:05–1:20 | Scroll findings: non-compete, unlimited liability, Net 90, auto-renewal | "Non-compete, unlimited liability, Net 90 payment, auto-renewal with 90 days' notice: twenty-plus issues in a two-page contract." |
 | 1:20–1:32 | Click "Copy negotiation email", paste into a Gmail draft | "And here's the part I love: one click writes the negotiation email with every change I need." |
-| 1:32–1:47 | Point at the green pill "Bytes sent anywhere: 0". Open Settings | "Most contract tools upload your NDA to their servers. Sign-Safe has no server. It runs on Chrome's built-in AI on my laptop. Zero bytes sent. If I want a smarter model I can use my own Gemini key, and it goes straight to Google, never to me." |
+| 1:32–1:47 | Point at the green pill "Scanned on your device. Your contract never left this computer.". Open Settings | "Most contract tools upload your NDA to their servers. Sign-Safe has no server. It runs on Chrome's built-in AI on my laptop. Nothing is uploaded. If I want a smarter model I can use my own Gemini key, and it goes straight to Google, never to me." |
 | 1:47–1:55 | New check → drop `fair-nda.txt` → score 0 "Looks standard" | "And a fair NDA? Scores zero. It doesn't cry wolf." |
 | 1:55–2:05 | Title card with repo link | "Sign-Safe. Read the fine print before you sign. Thanks for watching." |
 

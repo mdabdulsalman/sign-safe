@@ -21,7 +21,7 @@ const path = require('path').resolve(__dirname, '../..'); const OUT = process.en
   await panel.goto(`chrome-extension://${id}/src/panel/panel.html`);
   const text = require('fs').readFileSync(path + '/samples/freelance-agreement.html', 'utf8').replace(/<style[\s\S]*?<\/style>/, '').replace(/<\/(p|h1|h2|div)>/g, '\n').replace(/<[^>]+>/g, '');
   await panel.click('#btn-paste'); await panel.fill('#paste', text); await panel.click('#btn-paste-go');
-  await panel.waitForFunction(() => document.getElementById('engine').textContent.includes('Nano'));
+  await panel.waitForFunction(() => document.getElementById('engine').textContent.includes('built-in AI'));
   console.log(await panel.textContent('#engine'));
   console.log(await panel.textContent('#summary'));
   const titles = await panel.$$eval('.f h3', (n) => n.map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
