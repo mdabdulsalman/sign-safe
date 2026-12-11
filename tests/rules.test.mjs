@@ -121,11 +121,12 @@ test('verdicts stay gentle: no alarmist wording anywhere', async () => {
 });
 
 // ---------- explanations must match what the clause actually says ----------
-test('indemnity: fault-limited is Low with an accurate explanation; broad stays a real risk', () => {
+test('indemnity: fault-limited is Medium with an accurate explanation; broad stays a real risk', () => {
   const limited = "To the extent allowed by applicable law, you'll indemnify the provider for any third-party legal proceedings arising out of or relating to your unlawful use of the services or breach of these terms.";
   const f1 = runRules(limited, { docType: 'tos' }).find((x) => x.id === 'broad_indemnity');
-  assert.equal(f1.severity, 'low');
-  assert.doesNotMatch(f1.why, /did not cause/);
+  assert.equal(f1.severity, 'medium');
+  assert.match(f1.why, /own breach/);
+  assert.doesNotMatch(f1.why, /even for problems/);
   const broad = 'Contractor shall indemnify, defend and hold harmless Company from any and all claims arising out of or in any way related to this Agreement, regardless of whether Company was negligent.';
   const f2 = runRules(broad).find((x) => x.id === 'broad_indemnity');
   assert.equal(f2.severity, 'high');

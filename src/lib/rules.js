@@ -384,8 +384,8 @@ export const REFINE = {
   broad_indemnity(t, docType, f) {
     if (MUTUAL.test(t) && FAULT_LIMITED.test(t)) return null; // mutual and fault-based: standard
     if (FAULT_LIMITED.test(t) && !BROAD_SCOPE.test(t.replace(/claims,\s*losses[^.]*/i, ''))) {
-      return { ...f, title: 'Indemnity for your own breach or misuse', severity: 'low',
-        why: 'You cover their costs only when a claim comes from your own breach, misuse or unlawful conduct. This is common and usually fair.',
+      return { ...f, title: 'Indemnity for your own breach or misuse', severity: 'medium',
+        why: 'If a claim comes from your own breach, misuse or unlawful conduct, you cover their legal costs. It does not make you pay for problems you did not cause, but it is worth knowing.',
         ask: 'Make it mutual: each party indemnifies the other for claims caused by its own breach or misconduct.' };
     }
     if (FAULT_LIMITED.test(t)) {
