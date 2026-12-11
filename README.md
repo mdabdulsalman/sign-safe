@@ -2,6 +2,8 @@
 
 **Spot risky contract clauses before you sign — without uploading your contract anywhere.**
 
+▶️ **Demo video:** https://youtu.be/-Fye8-oqkmU
+
 Sign-Safe is a Chrome extension for freelancers, consultants and small-business owners. Click the icon on any contract page (or drop in a PDF) and in a second you get:
 
 - a **risk score** and a plain-English verdict,
