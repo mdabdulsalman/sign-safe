@@ -16,14 +16,14 @@ export const RULES = [
     ask: 'This Agreement will not renew automatically. Any renewal requires the written agreement of both parties.',
   },
   {
-    id: 'long_notice', title: 'Long notice period to exit', severity: 'medium',
+    id: 'long_notice', scope: 'contract', title: 'Long notice period to exit', severity: 'medium',
     patterns: [/\b(\d{2,3}|thirty|forty(-| )?five|sixty|seventy(-| )?five|ninety|one hundred (twenty|eighty))\s*(\(\d+\)\s*)?(calendar\s+|business\s+)?days['’]?\s+(prior\s+)?(written\s+)?notice/i],
     check: (m) => toDays(m[1]) >= 60,
     why: 'You are locked in for months after you decide to leave, and may owe fees for that whole period.',
     ask: 'Either party may terminate this Agreement for any reason with fourteen (14) days\' written notice.',
   },
   {
-    id: 'one_sided_termination', title: 'Only the other side can walk away', severity: 'high',
+    id: 'one_sided_termination', tosSeverity: 'medium', title: 'Only the other side can walk away', severity: 'high',
     patterns: [/\b(client|company|customer|licensor|employer|landlord)\s+may\s+terminate\b[^.;]{0,120}\b(at\s+any\s+time|for\s+any\s+reason|for\s+convenience|without\s+cause|with\s+or\s+without\s+cause|immediately)/i],
     why: 'They can end the deal at any moment, but you are bound. You can lose work mid-project without pay.',
     ask: 'Either party may terminate for convenience on fourteen (14) days\' written notice. Contractor will be paid for all work performed and expenses incurred up to the termination date.',
@@ -39,13 +39,13 @@ export const RULES = [
     ask: 'Each party\'s total liability under this Agreement is limited to the fees paid or payable in the twelve (12) months before the claim.',
   },
   {
-    id: 'broad_indemnity', title: 'Broad one-way indemnity', severity: 'high',
+    id: 'broad_indemnity', tosSeverity: 'medium', tosWhy: 'If your use of the service gets them sued, you agree to cover their legal costs.', title: 'Broad one-way indemnity', severity: 'high',
     patterns: [/\b(indemnify|hold\s+harmless)\b[^.]{0,250}\b(any\s+and\s+all|all\s+claims|regardless\s+of|whether\s+or\s+not|arising\s+out\s+of\s+or\s+(in\s+any\s+way\s+)?(related|relating))/i],
     why: 'You agree to pay their legal costs and damages, even for problems you did not cause.',
     ask: 'Each party will indemnify the other only for third-party claims caused by its own gross negligence, wilful misconduct or breach of this Agreement.',
   },
   {
-    id: 'ip_grab', title: 'Takes your pre-existing work or all your IP', severity: 'high',
+    id: 'ip_grab', tosSeverity: 'medium', title: 'Takes your pre-existing work or all your IP', severity: 'high',
     patterns: [
       /\b(assigns?|transfers?|conveys?)\b[^.]{0,120}\b(all|any)\s+(of\s+)?(its\s+|their\s+|contractor['’]s\s+|your\s+)?(right,?\s+title,?\s+and\s+interest|intellectual\s+property)[^.]{0,250}\b(pre-?existing|prior|whether\s+or\s+not|during\s+the\s+term|any\s+time|before\s+or\s+after)/i,
       /\bincluding\s+(any\s+)?(pre-?existing|background|prior)\s+(materials|intellectual\s+property|ip|tools|code)\b/i,
@@ -54,13 +54,13 @@ export const RULES = [
     ask: 'Client owns the final deliverables once paid in full. Contractor keeps all pre-existing materials and grants Client a non-exclusive licence to use them within the deliverables.',
   },
   {
-    id: 'ip_before_payment', title: 'IP transfers before you are paid', severity: 'medium',
+    id: 'ip_before_payment', scope: 'contract', title: 'IP transfers before you are paid', severity: 'medium',
     patterns: [/\bwork(s)?\s+(made\s+)?for\s+hire\b/i, /\b(upon|on)\s+creation\b[^.]{0,80}\b(property|owned|vest)/i],
     why: 'They own the work from day one, so if they never pay you have no leverage to get paid.',
     ask: 'Ownership of the deliverables transfers to Client only upon receipt of full payment.',
   },
   {
-    id: 'non_compete', title: 'Non-compete', severity: 'high',
+    id: 'non_compete', scope: 'contract', title: 'Non-compete', severity: 'high',
     patterns: [
       /\bnon-?compet(e|ition)\b/i,
       /\bshall\s+not\b[^.]{0,80}\b(provide\s+(similar\s+)?services|perform\s+(similar\s+)?services|engage|work)\b[^.]{0,120}\b(competitor|competing|compete|any\s+other\s+(client|company|business)|same\s+industry)/i,
@@ -69,19 +69,19 @@ export const RULES = [
     ask: 'Delete the non-compete. Contractor is free to provide services to other clients, provided Client\'s confidential information is protected.',
   },
   {
-    id: 'non_solicit', title: 'Non-solicitation', severity: 'low',
+    id: 'non_solicit', scope: 'contract', title: 'Non-solicitation', severity: 'low',
     patterns: [/\b(not|never)\s+(directly\s+or\s+indirectly\s+)?(solicit|hire|engage|employ)\b[^.]{0,120}\b(employees|clients|customers|personnel)/i],
     why: 'Limits who you can work with or hire after the contract ends. Usually acceptable if short (6–12 months).',
     ask: 'Limit non-solicitation to twelve (12) months and only to people Contractor worked with directly under this Agreement.',
   },
   {
-    id: 'exclusivity', title: 'Exclusivity', severity: 'medium',
+    id: 'exclusivity', scope: 'contract', title: 'Exclusivity', severity: 'medium',
     patterns: [/\b(exclusive(ly)?\s+(basis|provider|services|relationship)|on\s+an\s+exclusive|exclusivity)\b/i],
     why: 'You may be barred from taking similar work elsewhere while the contract runs.',
     ask: 'This is a non-exclusive engagement.',
   },
   {
-    id: 'slow_payment', title: 'Slow payment terms', severity: 'medium',
+    id: 'slow_payment', scope: 'contract', title: 'Slow payment terms', severity: 'medium',
     patterns: [
       /\bnet\s*-?\s*(60|75|90|120)\b/i,
       /\bwithin\s+(\d{2,3}|sixty|seventy(-| )?five|ninety|one hundred twenty)\s*(\(\d+\)\s*)?days\s+(of|after|from|following)\s+(receipt|the\s+(date\s+of\s+)?invoice|invoice|acceptance|approval)/i,
@@ -91,25 +91,25 @@ export const RULES = [
     ask: 'Invoices are payable within fifteen (15) days of receipt. Late payments accrue interest at 1.5% per month.',
   },
   {
-    id: 'sole_discretion', title: '"Sole discretion" approval', severity: 'medium',
+    id: 'sole_discretion', scope: 'contract', title: '"Sole discretion" approval', severity: 'medium',
     patterns: [/\b(sole|absolute|unfettered)\s+(and\s+absolute\s+)?discretion\b/i, /\bto\s+(the\s+)?(client|company|customer)['’]?s?\s+(complete\s+)?satisfaction\b/i],
     why: 'They decide alone whether your work is acceptable, which can be used to delay or refuse payment.',
     ask: 'Deliverables are accepted unless Client gives written notice of a material non-conformity with the agreed specification within five (5) business days.',
   },
   {
-    id: 'withhold_payment', title: 'Right to withhold or set off payment', severity: 'medium',
+    id: 'withhold_payment', scope: 'contract', title: 'Right to withhold or set off payment', severity: 'medium',
     patterns: [/\b(withhold|suspend|delay)\s+(any\s+)?(payment|fees|amounts)/i, /\bset-?\s?off\b/i],
     why: 'They can hold back money you have earned based on their own claim of a problem.',
     ask: 'Client may withhold only the disputed portion of an invoice, must notify Contractor in writing within ten (10) days, and pays the undisputed amount on time.',
   },
   {
-    id: 'unilateral_changes', title: 'They can change the terms anytime', severity: 'high',
+    id: 'unilateral_changes', tosSeverity: 'medium', tosWhy: 'They can rewrite the rules later. Your only real choice then is to accept or stop using the service.', title: 'They can change the terms anytime', severity: 'high',
     patterns: [/\bmay\s+(modify|amend|change|update|revise)\b[^.]{0,60}\b(this\s+agreement|these\s+terms|the\s+terms|the\s+agreement|pricing|fees)\b[^.]{0,120}\b(at\s+any\s+time|without\s+(prior\s+)?notice|sole\s+discretion|from\s+time\s+to\s+time)/i],
     why: 'What you sign today is not what binds you tomorrow.',
     ask: 'This Agreement may be amended only in a written document signed by both parties.',
   },
   {
-    id: 'unlimited_revisions', title: 'Unlimited revisions or scope creep', severity: 'medium',
+    id: 'unlimited_revisions', scope: 'contract', title: 'Unlimited revisions or scope creep', severity: 'medium',
     patterns: [/\bunlimited\s+(revisions|changes|rounds|edits|support)\b/i, /\b(any|all)\s+(additional\s+)?(services|tasks|work)\s+(reasonably\s+)?requested\s+by\s+(the\s+)?(client|company)/i],
     why: 'The fixed price stays the same while the work keeps growing.',
     ask: 'The fee includes two (2) rounds of revisions. Additional changes are billed at the hourly rate in Schedule A.',
@@ -133,13 +133,13 @@ export const RULES = [
     ask: 'Disputes may be brought in the courts where the defendant is located.',
   },
   {
-    id: 'penalties', title: 'Penalties or liquidated damages', severity: 'medium',
+    id: 'penalties', scope: 'contract', title: 'Penalties or liquidated damages', severity: 'medium',
     patterns: [/\bliquidated\s+damages\b/i, /\b(early\s+termination|cancellation)\s+fee\b/i, /\bpenalt(y|ies)\s+of\b/i],
     why: 'A fixed amount you owe if something slips, often out of proportion to any real loss.',
     ask: 'Delete the penalty clause. Each party remains liable only for actual, proven damages, subject to the liability cap.',
   },
   {
-    id: 'personal_guarantee', title: 'Personal guarantee', severity: 'high',
+    id: 'personal_guarantee', scope: 'contract', title: 'Personal guarantee', severity: 'high',
     patterns: [/\bpersonal(ly)?\s+guarant/i, /\bpersonally\s+liable\b/i],
     why: 'Your personal savings and home are on the line, not just your business.',
     ask: 'Delete the personal guarantee. Obligations are those of the contracting entity only.',
@@ -152,7 +152,23 @@ export const RULES = [
   },
 ];
 
-// Clauses whose *absence* is a risk.
+// Clauses typical of consumer terms of service.
+RULES.push(
+  {
+    id: 'account_termination', title: 'They can suspend or close your account', severity: 'medium', scope: 'tos',
+    patterns: [/\b(may|can|reserve\s+the\s+right\s+to)\s+(suspend|terminate|disable|close|delete)\b[^.]{0,60}\b(your\s+)?(access|account)/i],
+    why: 'You could lose access to the account and anything stored in it. Keep your own backups of important data.',
+    ask: 'Ask for advance notice, a reason, and a chance to export your data before an account is closed.',
+  },
+  {
+    id: 'content_license', title: 'Broad licence to your content', severity: 'medium', scope: 'tos',
+    patterns: [/\blicen[cs]e\b[^.]{0,300}\b(host|reproduce|distribute|publicly\s+(perform|display)|create\s+derivative\s+works|sublicense)/i, /\b(host|reproduce|distribute)\b[^.]{0,80}\byour\s+content\b/i],
+    why: 'You keep ownership, but they may copy, adapt, display and share what you upload, often worldwide and for free.',
+    ask: 'Limit the licence to operating the service, ending when you delete your content.',
+  },
+);
+
+// Clauses whose *absence* is a risk (contracts only).
 export const MISSING_RULES = [
   {
     id: 'no_liability_cap', title: 'No cap on liability', severity: 'medium',
@@ -196,10 +212,17 @@ function clip(quote, max = 420) {
   return quote.length <= max ? quote : quote.slice(0, max - 1).trimEnd() + '…';
 }
 
-export function runRules(text) {
+export function rulesFor(docType) {
+  return RULES.filter((r) => !r.scope || r.scope === (docType === 'tos' ? 'tos' : 'contract'));
+}
+
+// Severity and explanation depend on whether you can negotiate (contract) or only accept (terms of service).
+export function severityFor(rule, docType) { return (docType === 'tos' && rule.tosSeverity) || rule.severity; }
+
+export function runRules(text, { docType = 'contract' } = {}) {
   const findings = [];
   const seen = new Set();
-  for (const rule of RULES) {
+  for (const rule of rulesFor(docType)) {
     for (const pattern of rule.patterns) {
       const g = new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : pattern.flags + 'g');
       let m;
@@ -212,15 +235,15 @@ export function runRules(text) {
         if (seen.has(key) || seen.has(rule.id + ':any:' + sent.start)) continue;
         seen.add(key);
         findings.push({
-          id: rule.id, title: rule.title, severity: rule.severity,
+          id: rule.id, title: rule.title, severity: severityFor(rule, docType),
           quote: clip(sent.text), start: sent.start, end: sent.end,
-          why: rule.why, ask: rule.ask, source: 'rules',
+          why: (docType === 'tos' && rule.tosWhy) || rule.why, ask: rule.ask, source: 'rules',
         });
       }
     }
   }
   const found = new Set(findings.map((f) => f.id));
-  for (const rule of MISSING_RULES) {
+  for (const rule of docType === 'tos' ? [] : MISSING_RULES) {
     if (rule.id === 'no_liability_cap' && found.has('unlimited_liability')) continue;
     if (rule.applies.test(text) && !rule.present.test(text)) {
       findings.push({ id: rule.id, title: rule.title, severity: rule.severity, quote: null, start: -1, end: -1, why: rule.why, ask: rule.ask, source: 'rules', missing: true });
@@ -242,10 +265,16 @@ function sentenceAround(text, s, e) {
   return { text: t, start: a + lead, end: a + lead + t.length };
 }
 
-export function score(findings) {
+export const VERDICTS = {
+  contract: ['Looks standard', 'Negotiate a few points', 'Do not sign as-is'],
+  tos: ['Standard terms', 'Worth knowing before you agree', 'Unusually one-sided'],
+};
+
+export function score(findings, docType = 'contract') {
   const total = findings.reduce((sum, f) => sum + (SEVERITY_WEIGHT[f.severity] || 0), 0);
   const value = Math.min(100, total);
-  const verdict = value >= 50 ? 'Do not sign as-is' : value >= 20 ? 'Negotiate a few points' : 'Looks standard';
+  const v = VERDICTS[docType] || VERDICTS.contract;
+  const verdict = value >= 50 ? v[2] : value >= 20 ? v[1] : v[0];
   const level = value >= 50 ? 'high' : value >= 20 ? 'medium' : 'low';
   return { value, verdict, level };
 }
@@ -260,8 +289,9 @@ export function mergeFindings(...lists) {
       (g.id === f.id && g.start === f.start) ||
       (f.start >= 0 && g.start >= 0 && overlap(g, f) > 0.6 && sameTopic(g, f)));
     if (dup) {
+      // The fixed rule wins over the AI's opinion; the AI only confirms it.
       if (f.source !== dup.source) dup.alsoFlaggedBy = f.source;
-      if (ORDER[f.severity] < ORDER[dup.severity]) dup.severity = f.severity;
+      if (dup.source !== 'rules' && f.source === 'rules') Object.assign(dup, { ...f, alsoFlaggedBy: dup.source });
       continue;
     }
     out.push({ ...f });
@@ -281,7 +311,7 @@ function sameTopic(a, b) {
   return a.source !== b.source; // AI vs rule on the same clause: treat as the same issue
 }
 
-export function rulesSummary(findings, sc) {
+export function rulesSummary(findings, sc) { // kept for reports
   if (!findings.length) return 'No common red flags found. Still read the payment, scope and termination sections yourself.';
   const high = findings.filter((f) => f.severity === 'high').map((f) => f.title);
   const n = findings.length;
@@ -332,3 +362,53 @@ function normWithMap(text) {
   map.push(text.length);
   return { s, map };
 }
+
+// ---------- Document type ----------
+// Consumer terms of service can't be negotiated, so they get different verdicts and checks.
+export function detectDocType(text) {
+  const t = text.slice(0, 60000);
+  const count = (re) => (t.match(re) || []).length;
+  let tos = 0, contract = 0;
+  if (/\bterms\s+of\s+(service|use)\b|\bterms\s+(and|&)\s+conditions\b|\buser\s+agreement\b/i.test(t)) tos += 3;
+  if (/\bby\s+(accessing|using)\b[^.]{0,60}\b(services?|site|website|app|platform)\b/i.test(t)) tos += 3;
+  if (/\bprivacy\s+policy\b/i.test(t)) tos += 1;
+  if (/\byour\s+account\b/i.test(t)) tos += 1;
+  const you = count(/\byou(r)?\b/gi), words = t.split(/\s+/).length || 1;
+  if (you / words > 0.02) tos += 2;
+  if (/\bIN\s+WITNESS\s+WHEREOF\b|_{5,}|\bsignature\b|\bsigned\s+by\b/i.test(t)) contract += 3;
+  if (/\(\s*["\u201C](Contractor|Client|Consultant|Company|Customer|Vendor|Supplier|Licensee|Licensor|Employee|Employer|Tenant|Landlord|Party)["\u201D]\s*\)/i.test(t)) contract += 3;
+  if (count(/\bthis\s+agreement\b/gi) >= 3) contract += 2;
+  if (/\b(contractor|consultant|freelancer|statement\s+of\s+work|schedule\s+a|invoice)\b/i.test(t)) contract += 2;
+  return tos > contract ? 'tos' : 'contract';
+}
+
+// ---------- AI findings: fixed criteria decide severity ----------
+export const AI_CATEGORIES = [...RULES.map((r) => r.id), 'other'];
+export const AI_KINDS = ['risk', 'definition', 'protective', 'boilerplate', 'explanation'];
+
+const PROTECTIVE_RE = /\b(remains?\s+yours|you\s+retain|won[\u2019']?t\s+claim\s+ownership|will\s+not\s+claim\s+ownership|you\s+(can|may)\s+(appeal|export|opt\s+out|turn\s+off)|you[\u2019']?re\s+(always\s+)?free\s+to\s+stop|don[\u2019']?t\s+limit\s+liability\s+for|we[\u2019']?ll\s+provide\s+you\s+with\s+(reasonable\s+)?advance\s+notice)\b/i;
+const DEFINITION_RE = /\bwhich\s+means\b|\bmeans\s+that\b|\bwhen\s+we\s+speak\s+of\b|\bis\s+defined\s+as\b/i;
+const BOILERPLATE_RE = /\b(not\s+valid\s+or\s+enforceable|severab|giving\s+up\s+any\s+rights|no\s+waiver|parent\s+or\s+legal\s+guardian|united\s+nations|immunit|export\s+control|entire\s+agreement|headings\s+are|counterparts|updates?\s+automatically|automatic\s+update)\b/i;
+
+export function classifyAIFinding(f, docType = 'contract') {
+  const quote = f.quote || '';
+  const kind = AI_KINDS.includes(f.kind) ? f.kind : 'risk';
+  if (kind !== 'risk') return null;
+  if (PROTECTIVE_RE.test(quote) || DEFINITION_RE.test(quote) || BOILERPLATE_RE.test(quote)) return null;
+  const rule = RULES.find((r) => r.id === f.category && (!r.scope || r.scope === (docType === 'tos' ? 'tos' : 'contract')));
+  if (rule) {
+    let sev = severityFor(rule, docType);
+    // High only when the quote really contains the language of that high-risk category.
+    if (sev === 'high' && !rule.patterns.some((p) => new RegExp(p.source, p.flags.replace('g', '')).test(quote))) sev = 'medium';
+    return { ...f, category: rule.id, severity: sev, why: f.why || rule.why, ask: rule.ask };
+  }
+  const aiSev = ['medium', 'low'].includes(f.severity) ? f.severity : 'medium';
+  return { ...f, category: 'other', severity: aiSev }; // uncategorised: never High
+}
+
+export const RISK_CRITERIA = {
+  high: 'Can cost you more than the deal is worth, or limits your livelihood or rights with no ceiling (unlimited liability, broad indemnity, taking your pre-existing IP, non-compete, one-sided termination, terms that change anytime, personal guarantee).',
+  medium: 'Costs you money or leverage but is bounded and usually negotiable (auto-renewal, long notice, Net 60/90, sole-discretion approval, withheld payments, exclusivity, forced arbitration, penalties). In terms of service: content licences, account suspension, changing terms, indemnity.',
+  low: 'Common and mostly acceptable, but worth knowing (non-solicit, jury waiver, exclusive court location, open-ended confidentiality, no late fee).',
+  ai: 'The AI finds and explains clauses. It cannot set severity: each finding is mapped to one of these fixed categories, and anything uncategorised is capped at Medium. Definitions, protective clauses and boilerplate are dropped.',
+};

@@ -60,3 +60,57 @@ test('segment keeps offsets', () => {
   const t = 'One clause here. Second clause; third.';
   for (const s of segment(t)) assert.equal(t.slice(s.start, s.end), s.text);
 });
+
+// ---------- document type and fixed severity criteria ----------
+import { detectDocType, classifyAIFinding, RULES as ALL_RULES } from '../src/lib/rules.js';
+const tosHtml = readFileSync(new URL('../samples/sample-terms-of-service.html', import.meta.url), 'utf8');
+const tos = tosHtml.replace(/<style[\s\S]*?<\/style>/, '').replace(/<\/(p|h1|h2)>/g, '\n').replace(/<[^>]+>/g, '');
+
+test('doc type: terms of service vs contract', () => {
+  assert.equal(detectDocType(tos), 'tos');
+  assert.equal(detectDocType(unfair), 'contract');
+  assert.equal(detectDocType(fair), 'contract');
+});
+
+test('terms of service: tos verdicts, no contract-only checks, no High for standard ToS clauses', () => {
+  const f = runRules(tos, { docType: 'tos' });
+  const ids = f.map((x) => x.id);
+  assert.ok(ids.includes('account_termination') && ids.includes('content_license'), ids.join());
+  assert.ok(!ids.includes('no_late_fee') && !ids.includes('no_liability_cap'));
+  assert.equal(f.find((x) => x.id === 'unilateral_changes')?.severity, 'medium');
+  assert.equal(f.find((x) => x.id === 'broad_indemnity')?.severity, 'medium');
+  assert.ok(f.every((x) => x.severity !== 'high'), JSON.stringify(f.filter((x) => x.severity === 'high')));
+  assert.match(score(f, 'tos').verdict, /Standard terms|Worth knowing|Unusually one-sided/);
+});
+
+test('contract checks do not fire on terms of service and vice versa', () => {
+  assert.ok(ALL_RULES.filter((r) => r.scope === 'tos').length >= 2);
+  assert.equal(runRules(unfair, { docType: 'contract' }).filter((x) => x.id === 'account_termination' || x.id === 'content_license').length, 0);
+});
+
+test('AI cannot set severity: category decides, High needs matching wording', () => {
+  const q = 'Contractor shall be liable for any and all losses, damages and costs arising from the Services, and such liability shall not be limited in amount.';
+  assert.equal(classifyAIFinding({ quote: q, category: 'unlimited_liability', kind: 'risk', severity: 'low' }).severity, 'high');
+  assert.equal(classifyAIFinding({ quote: 'The vendor will be responsible for issues.', category: 'unlimited_liability', kind: 'risk', severity: 'high' }).severity, 'medium');
+  assert.equal(classifyAIFinding({ quote: 'Anything at all that looks odd in the agreement.', category: 'other', kind: 'risk', severity: 'high' }).severity, 'medium');
+});
+
+test('AI non-risks are dropped: definitions, protective clauses, boilerplate', () => {
+  const drop = (quote, kind = 'risk') => classifyAIFinding({ quote, category: 'other', kind, severity: 'high' });
+  assert.equal(drop('royalty-free, which means that there are no monetary fees for this licence'), null);
+  assert.equal(drop('Your content remains yours, which means that you retain any intellectual property rights'), null);
+  assert.equal(drop('If it turns out that a particular term is not valid or enforceable, this will not affect any other terms.'), null);
+  assert.equal(drop('that software sometimes updates automatically on your device once a new version is available'), null);
+  assert.equal(drop('Any ordinary sentence that the model says is boilerplate.', 'boilerplate'), null);
+  assert.ok(drop('We may sell your personal data to advertisers without asking you.'));
+});
+
+test('merge: rule severity wins over an AI finding on the same clause', () => {
+  const rules = runRules(unfair);
+  const r = rules.find((x) => x.id === 'arbitration');
+  const merged = mergeFindings(rules, [{ ...r, id: 'ai_0', title: 'Arbitration clause', severity: 'high', source: 'on-device AI' }]);
+  const m = merged.filter((x) => x.start === r.start);
+  assert.equal(m.length, 1);
+  assert.equal(m[0].severity, 'medium');
+  assert.equal(m[0].alsoFlaggedBy, 'on-device AI');
+});
