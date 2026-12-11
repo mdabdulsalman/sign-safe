@@ -61,6 +61,17 @@ const path = require('path').resolve(__dirname, '../..'); const OUT = process.en
   await panel.waitForSelector('#results:not([hidden])');
   console.log('nda', await panel.textContent('#score'), await panel.textContent('#verdict'));
   await panel.screenshot({ path: OUT + '/05-fair-nda.png' });
+  // Terms-of-service mode on a generic sample
+  await panel.click('#btn-reset');
+  await panel.setInputFiles('#file', path + '/samples/sample-terms-of-service.html');
+  await panel.waitForSelector('#results:not([hidden])');
+  console.log('tos', await panel.textContent('#score'), await panel.textContent('#verdict'),
+    'type', await panel.$eval('.seg.on', (b) => b.dataset.t), 'email hidden', await panel.$eval('#btn-email', (b) => b.hidden),
+    'ask boxes', await panel.$$eval('.f .ask', (n) => n.length), 'high', await panel.$$eval('.f.high', (n) => n.length));
+  await panel.screenshot({ path: OUT + '/06-tos.png' });
+  await panel.click('.seg[data-t=contract]');
+  await panel.waitForTimeout(300);
+  console.log('switched to contract', await panel.textContent('#verdict'), 'email hidden', await panel.$eval('#btn-email', (b) => b.hidden));
   console.log('errors', JSON.stringify(errors, null, 1));
   await ctx.close();
 })().catch((e) => { console.error(e); process.exit(1); });

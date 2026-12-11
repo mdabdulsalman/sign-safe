@@ -44,6 +44,9 @@
     <div class="verdict">
       <div id="verdict" class="verdict-title"></div>
       <div id="doc-title" class="doc-title"></div>
+      <div class="doctype" role="group" aria-label="Document type">
+        <button data-t="contract" class="seg">Contract</button><button data-t="tos" class="seg">Terms of service</button>
+      </div>
       <div id="counts" class="counts"></div>
     </div>
   </div>
@@ -62,6 +65,16 @@
     <button data-f="low" class="chip">Low</button>
   </div>
   <ol id="findings" class="findings"></ol>
+  <details class="criteria">
+    <summary>How risk is rated</summary>
+    <dl>
+      <dt><span class="tag high">High</span></dt><dd id="crit-high"></dd>
+      <dt><span class="tag medium">Medium</span></dt><dd id="crit-medium"></dd>
+      <dt><span class="tag low">Low</span></dt><dd id="crit-low"></dd>
+      <dt>AI findings</dt><dd id="crit-ai"></dd>
+      <dt>Score</dt><dd>Each High adds 25, Medium 12, Low 5 (max 100). 50+ is the top verdict, 20–49 the middle one.</dd>
+    </dl>
+  </details>
   <p class="disclaimer">Sign-Safe flags common risks to help you negotiate. It is not legal advice. For large or unusual deals, talk to a lawyer.</p>
 </section>
 

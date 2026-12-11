@@ -11,9 +11,10 @@ const path = require('path').resolve(__dirname, '../..'); const OUT = process.en
   // Stand-in for Chrome's built-in model, so the on-device AI path can be exercised in CI.
   await panel.addInitScript(() => {
     const out = JSON.stringify({ findings: [
-      { title: 'Payment depends on their approval', severity: 'high', quote: "which approval may be given or withheld in Company's sole discretion", why: 'They can delay paying you forever.', ask: 'Deemed accepted after 5 business days.' },
+      { title: 'Payment depends on their approval', category: 'sole_discretion', kind: 'risk', severity: 'high', quote: "which approval may be given or withheld in Company's sole discretion", why: 'They can delay paying you forever.', ask: 'Deemed accepted after 5 business days.' },
       { title: 'Invented clause', severity: 'high', quote: 'Contractor must work weekends without pay for life.', why: 'x', ask: 'y' },
-      { title: 'Vendor portal changes', severity: 'medium', quote: 'by posting an updated version to its vendor portal', why: 'You may never see the change.', ask: 'Changes need both signatures.' },
+      { title: 'Royalty definition', category: 'other', kind: 'definition', severity: 'high', quote: 'Company will pay Contractor $18,000, payable in three milestones', why: 'x', ask: 'y' },
+      { title: 'Vendor portal changes', category: 'unilateral_changes', kind: 'risk', severity: 'low', quote: 'by posting an updated version to its vendor portal', why: 'You may never see the change.', ask: 'Changes need both signatures.' },
     ] });
     const session = { prompt: async (p) => p.startsWith('In at most') ? 'A one-year website build contract for $18,000. You deliver the site; they can cancel any time and pay in 90 days. Biggest risk: you carry unlimited liability.' : out, clone: async () => session, destroy() {} };
     window.LanguageModel = { availability: async () => 'available', create: async () => session };

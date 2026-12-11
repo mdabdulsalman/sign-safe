@@ -1,10 +1,10 @@
-import { runRules, mergeFindings, score, rulesSummary, negotiationEmail } from '../lib/rules.js';
+import { runRules, mergeFindings, score, rulesSummary, negotiationEmail, detectDocType, RISK_CRITERIA } from '../lib/rules.js';
 import { nanoStatus, analyzeOnDevice, analyzeCloud, listModels, pickDefaultModel, PROVIDERS } from '../lib/ai.js';
 import { readPage, highlight, focusHighlight, clearHighlights } from '../lib/page.js';
 import { readFile } from '../lib/files.js';
 
 const $ = (id) => document.getElementById(id);
-const state = { text: '', title: '', tabId: null, findings: [], summary: '', engine: '', filter: 'all', run: 0, bytesSent: 0, provider: null };
+const state = { docType: 'contract', text: '', title: '', tabId: null, findings: [], summary: '', engine: '', filter: 'all', run: 0, bytesSent: 0, provider: null };
 let settings = { mode: 'auto', provider: 'gemini', key: '', model: '', me: '' };
 
 // ---------- settings ----------
@@ -105,13 +105,14 @@ async function checkActiveTab(selectionText) {
 }
 
 // ---------- analysis ----------
-async function analyze(text, title, tabId) {
+async function analyze(text, title, tabId, docType) {
   const run = ++state.run;
-  Object.assign(state, { text, title, tabId, filter: 'all', summary: '', aiSummary: false, engine: '', bytesSent: 0 });
+  docType = docType || detectDocType(text);
+  Object.assign(state, { docType, text, title, tabId, filter: 'all', summary: '', aiSummary: false, engine: '', bytesSent: 0 });
   hideError();
-  const ruleFindings = runRules(text);
+  const ruleFindings = runRules(text, { docType });
   state.findings = mergeFindings(ruleFindings);
-  state.summary = rulesSummary(state.findings, score(state.findings));
+  state.summary = rulesSummary(state.findings, score(state.findings, docType));
   state.engine = 'Clause rules, on your device';
   render();
   updatePrivacyPill(0);
@@ -120,14 +121,14 @@ async function analyze(text, title, tabId) {
   try {
     if (settings.mode === 'byok' && settings.key && settings.model) {
       showStatus(`Asking ${PROVIDERS[settings.provider].label} (your key)…`);
-      ai = await analyzeCloud(text, { provider: settings.provider, key: settings.key, model: settings.model });
+      ai = await analyzeCloud(text, { provider: settings.provider, key: settings.key, model: settings.model, docType });
       state.bytesSent = new TextEncoder().encode(text.slice(0, 120000)).length;
       updatePrivacyPill(state.bytesSent);
     } else if (settings.mode === 'auto') {
       const s = await nanoStatus();
       if (['available', 'downloadable', 'downloading'].includes(s)) {
         showStatus('On-device AI is reading the contract…');
-        ai = await analyzeOnDevice(text, { onProgress: (p) => {
+        ai = await analyzeOnDevice(text, { docType, onProgress: (p) => {
           if (run !== state.run) return;
           if (p.stage === 'download') showStatus(`Downloading Chrome's AI model once: ${p.pct}%`);
           if (p.stage === 'review') showStatus(`On-device AI reviewing part ${p.done + 1} of ${p.total}…`);
@@ -144,7 +145,8 @@ async function analyze(text, title, tabId) {
   if (ai) {
     state.findings = mergeFindings(ruleFindings, ai.findings);
     if (ai.summary) { state.summary = ai.summary; state.aiSummary = true; }
-    state.engine = `Clause rules + ${ai.model}` + (ai.dropped ? ` · ${ai.dropped} AI claim${ai.dropped > 1 ? 's' : ''} dropped because the quote wasn't in the document` : '');
+    state.engine = `Clause rules + ${ai.model}` + (ai.dropped ? ` · ${ai.dropped} AI claim${ai.dropped > 1 ? 's' : ''} dropped (quote not in the document)` : '')
+      + (ai.notRisks ? ` · ${ai.notRisks} definition/boilerplate item${ai.notRisks > 1 ? 's' : ''} ignored` : '');
   }
   render();
   if (tabId) paintPage();
@@ -161,8 +163,11 @@ const keyOf = (f) => `${f.source}-${f.id}-${f.start}`;
 // ---------- render ----------
 function render() {
   $('results').hidden = false; $('input').hidden = true; $('btn-reset').hidden = false;
-  const sc = score(state.findings);
+  const sc = score(state.findings, state.docType);
+  const tos = state.docType === 'tos';
   $('score').textContent = sc.value;
+  document.querySelectorAll('.doctype .seg').forEach((b) => b.classList.toggle('on', b.dataset.t === state.docType));
+  $('btn-email').hidden = tos;
   const ring = $('ring'); ring.style.setProperty('--v', sc.value); ring.className = 'ring ' + sc.level;
   $('verdict').textContent = sc.verdict;
   $('doc-title').textContent = state.title; $('doc-title').title = state.title;
@@ -178,10 +183,16 @@ function render() {
       <h3><span class="tag ${f.severity}">${f.severity}</span>${escapeHtml(f.title)}
         <span class="tag src">${escapeHtml(f.source === 'rules' ? 'Rule' : f.source)}${f.alsoFlaggedBy ? ' + ' + escapeHtml(f.alsoFlaggedBy === 'rules' ? 'Rule' : f.alsoFlaggedBy) : ''}</span></h3>
       ${f.quote ? `<blockquote title="Show on page">“${escapeHtml(f.quote)}”</blockquote>` : '<blockquote class="missing">Missing from the contract</blockquote>'}
-      <div class="why">${escapeHtml(f.why)}</div>
-      <div class="ask"><button class="copy" data-copy="${escapeHtml(f.ask)}">Copy</button><b>Ask for:</b> ${escapeHtml(f.ask)}</div>
+      <div class="why">${tos ? '<b>What it means for you:</b> ' : ''}${escapeHtml(f.why)}</div>
+      ${tos ? '' : `<div class="ask"><button class="copy" data-copy="${escapeHtml(f.ask)}">Copy</button><b>Ask for:</b> ${escapeHtml(f.ask)}</div>`}
     </li>`).join('') || '<li class="f low"><h3>No issues in this filter</h3></li>';
 }
+
+document.querySelector('.doctype').onclick = (e) => {
+  const t = e.target.dataset?.t;
+  if (t && t !== state.docType && state.text) analyze(state.text, state.title, state.tabId, t);
+};
+for (const k of ['high', 'medium', 'low', 'ai']) $('crit-' + k).textContent = RISK_CRITERIA[k];
 
 $('filters').onclick = (e) => { const f = e.target.dataset?.f; if (f) { state.filter = f; render(); } };
 $('findings').onclick = async (e) => {
@@ -201,9 +212,9 @@ $('btn-email').onclick = async () => {
   toast('Negotiation email copied. Paste it into your reply.');
 };
 $('btn-report').onclick = () => {
-  const sc = score(state.findings);
+  const sc = score(state.findings, state.docType);
   const md = [`# Sign-Safe report: ${state.title}`, '', `**Risk score:** ${sc.value}/100 (${sc.verdict})`, '', ...(state.aiSummary ? [`**Summary:** ${state.summary}`, ''] : []), `_Reviewed by: ${state.engine}. ${new Date().toLocaleString()}_`, '',
-    ...state.findings.map((f, i) => [`## ${i + 1}. ${f.title} (${f.severity})`, f.quote ? `> ${f.quote}` : '> Missing from the contract', '', f.why, '', `**Ask for:** ${f.ask}`, ''].join('\n')),
+    ...state.findings.map((f, i) => [`## ${i + 1}. ${f.title} (${f.severity})`, f.quote ? `> ${f.quote}` : '> Missing from the contract', '', f.why, '', ...(state.docType === 'tos' ? [] : [`**Ask for:** ${f.ask}`, '']), ''].join('\n')),
     '---', 'Not legal advice.'].join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
