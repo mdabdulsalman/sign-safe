@@ -33,7 +33,7 @@ A Chrome extension that reads a contract and, before you sign, shows:
 4. **Summary**: AI one-paragraph plain-English summary when available; rules-based summary otherwise.
 
 ## Score
-`score = min(100, Σ weight(severity))` with high = 25, medium = 12, low = 5. Verdict: 0–19 "Looks standard", 20–49 "Negotiate a few points", 50+ "Do not sign as-is".
+`score = min(100, Σ weight(severity))` with high = 25, medium = 12, low = 5. Verdict: 0–19 "Looks standard", 20–49 "A few points to review", 50+ "Please review these before signing".
 
 ## Out of scope for v1
 Legal advice (shown as a disclaimer), DOCX import, editing the source document, accounts/billing.

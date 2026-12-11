@@ -15,7 +15,7 @@ test('A1: unfair sample gets many findings and a high score', () => {
   }
   assert.ok(f.length >= 8);
   assert.ok(score(f).value >= 50);
-  assert.equal(score(f).verdict, 'Do not sign as-is');
+  assert.equal(score(f).verdict, 'Please review these before signing');
 });
 
 test('A2: fair NDA scores low', () => {
@@ -80,7 +80,7 @@ test('terms of service: tos verdicts, no contract-only checks, no High for stand
   assert.equal(f.find((x) => x.id === 'unilateral_changes')?.severity, 'medium');
   assert.equal(f.find((x) => x.id === 'broad_indemnity')?.severity, 'medium');
   assert.ok(f.every((x) => x.severity !== 'high'), JSON.stringify(f.filter((x) => x.severity === 'high')));
-  assert.match(score(f, 'tos').verdict, /Standard terms|Worth knowing|Unusually one-sided/);
+  assert.match(score(f, 'tos').verdict, /Standard terms|Worth knowing|Please review these before agreeing/);
 });
 
 test('contract checks do not fire on terms of service and vice versa', () => {
@@ -113,4 +113,9 @@ test('merge: rule severity wins over an AI finding on the same clause', () => {
   assert.equal(m.length, 1);
   assert.equal(m[0].severity, 'medium');
   assert.equal(m[0].alsoFlaggedBy, 'on-device AI');
+});
+
+test('verdicts stay gentle: no alarmist wording anywhere', async () => {
+  const { VERDICTS } = await import('../src/lib/rules.js');
+  for (const v of Object.values(VERDICTS).flat()) assert.doesNotMatch(v, /do not|don't|never|danger|one-sided|refuse|walk away/i);
 });

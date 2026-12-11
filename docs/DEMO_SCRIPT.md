@@ -6,7 +6,7 @@
 |---|---|---|
 | 0:00–0:12 | Your face or title card "Sign-Safe" | "Hi, I'm Salman. Freelancers sign contracts every week without a lawyer, and the clauses that hurt them are buried in the fine print. I built Sign-Safe to fix that, privately." |
 | 0:12–0:25 | The sample contract page, scroll a little | "Here's a contractor agreement a client just sent me. Looks normal. Let's check it before I sign." |
-| 0:25–0:45 | Click the shield icon. Side panel opens, score 100, highlights appear on the page | "One click. Sign-Safe reads the page right here on my computer. Risk score 100: do not sign as-is. Every risky clause is highlighted: red is serious, orange is negotiate." |
+| 0:25–0:45 | Click the shield icon. Side panel opens, score 100, highlights appear on the page | "One click. Sign-Safe reads the page right here on my computer. Risk score 100: please review these before signing. Every risky clause is highlighted: red is serious, orange is negotiate." |
 | 0:45–1:05 | Click the IP finding's quote → page scrolls to it | "For example, this one takes my pre-existing code and templates. Sign-Safe explains why that matters, and gives me safer wording to ask for." |
 | 1:05–1:20 | Scroll findings: non-compete, unlimited liability, Net 90, auto-renewal | "Non-compete, unlimited liability, Net 90 payment, auto-renewal with 90 days' notice: twenty-plus issues in a two-page contract." |
 | 1:20–1:32 | Click "Copy negotiation email", paste into a Gmail draft | "And here's the part I love: one click writes the negotiation email with every change I need." |
