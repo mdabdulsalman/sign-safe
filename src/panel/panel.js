@@ -160,7 +160,7 @@ const keyOf = (f) => `${f.source}-${f.id}-${f.start}`;
 
 // ---------- render ----------
 function render() {
-  $('results').hidden = false; $('input').hidden = true;
+  $('results').hidden = false; $('input').hidden = true; $('btn-reset').hidden = false;
   const sc = score(state.findings);
   $('score').textContent = sc.value;
   const ring = $('ring'); ring.style.setProperty('--v', sc.value); ring.className = 'ring ' + sc.level;
@@ -213,7 +213,7 @@ $('btn-report').onclick = () => {
 $('btn-reset').onclick = async () => {
   if (state.tabId) { try { await chrome.scripting.executeScript({ target: { tabId: state.tabId }, func: clearHighlights }); } catch {} }
   Object.assign(state, { text: '', title: '', findings: [], tabId: null, run: state.run + 1 });
-  $('results').hidden = true; $('input').hidden = false; hideStatus(); hideError(); updatePrivacyPill();
+  $('results').hidden = true; $('input').hidden = false; $('btn-reset').hidden = true; hideStatus(); hideError(); updatePrivacyPill();
 };
 
 // ---------- ui helpers ----------
