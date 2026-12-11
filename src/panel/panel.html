@@ -80,7 +80,7 @@
 
 <dialog id="settings">
   <form method="dialog" class="settings">
-    <h2>Settings</h2>
+    <div class="dlg-head"><h2>Settings</h2><button id="btn-close" type="button" class="icon-btn" aria-label="Close without saving" title="Close without saving">✕</button></div>
     <fieldset>
       <legend>How should Sign-Safe analyse contracts?</legend>
       <label class="opt"><input type="radio" name="mode" value="auto" checked>
@@ -108,7 +108,7 @@
       <p class="hint">Your key is stored only in this browser's extension storage. Sign-Safe asks Chrome for permission to reach this one provider when you connect.</p>
     </div>
     <label>Your name (for the email) <input id="me" type="text" placeholder="Optional"></label>
-    <div class="row end"><button value="close" class="primary small">Done</button></div>
+    <div class="row end"><button id="btn-cancel" type="button" class="ghost small">Cancel</button><button id="btn-save" type="submit" class="primary small">Save</button></div>
     <details class="privacy-details">
       <summary>Privacy promise</summary>
       <ul>

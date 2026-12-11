@@ -88,3 +88,4 @@ legend{font-weight:600;margin-bottom:6px}
 .criteria dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 10px}
 .criteria dt{font-weight:600;color:var(--ink)}.criteria dd{margin:0}
 .f .meaning{margin-top:8px;font-size:13px}
+.dlg-head{display:flex;align-items:center;justify-content:space-between}

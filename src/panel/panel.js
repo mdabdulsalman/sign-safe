@@ -8,16 +8,26 @@ const state = { docType: 'contract', text: '', title: '', tabId: null, findings:
 let settings = { mode: 'auto', provider: 'gemini', key: '', model: '', me: '' };
 
 // ---------- settings ----------
+// The dialog edits a draft. Only "Save" stores it; Cancel, ✕, Esc or clicking outside discards it.
 async function loadSettings() {
   settings = { ...settings, ...(await chrome.storage.local.get(['mode', 'provider', 'key', 'model', 'me'])) };
+  fillForm(); updatePrivacyPill();
+}
+function fillForm() {
   document.querySelector(`input[name=mode][value=${settings.mode}]`).checked = true;
   $('provider').value = settings.provider; $('key').value = settings.key || ''; $('me').value = settings.me || '';
-  if (settings.model) $('model').innerHTML = `<option>${escapeHtml(settings.model)}</option>`;
-  syncSettingsUI(); updatePrivacyPill();
+  $('model').innerHTML = settings.model ? `<option>${escapeHtml(settings.model)}</option>` : '<option value="">Load models first</option>';
+  syncSettingsUI();
+}
+function readForm() {
+  return {
+    mode: document.querySelector('input[name=mode]:checked')?.value || 'auto',
+    provider: $('provider').value, key: $('key').value.trim(), model: $('model').value, me: $('me').value.trim(),
+  };
 }
 async function saveSettings(patch) { settings = { ...settings, ...patch }; await chrome.storage.local.set(patch); updatePrivacyPill(); }
 
-function syncSettingsUI() { $('byok').hidden = settings.mode !== 'byok'; }
+function syncSettingsUI() { $('byok').hidden = (document.querySelector('input[name=mode]:checked')?.value) !== 'byok'; }
 
 async function updateNanoLine() {
   const s = await nanoStatus();
@@ -44,27 +54,35 @@ function updatePrivacyPill(sent) {
   }
 }
 
-$('btn-settings').onclick = async () => { await updateNanoLine(); $('settings').showModal(); };
-document.querySelectorAll('input[name=mode]').forEach((r) => r.onchange = async () => { await saveSettings({ mode: r.value }); syncSettingsUI(); });
-$('provider').onchange = async () => { await saveSettings({ provider: $('provider').value, model: '' }); $('model').innerHTML = '<option value="">Load models first</option>'; };
-$('key').onchange = () => saveSettings({ key: $('key').value.trim() });
-$('me').onchange = () => saveSettings({ me: $('me').value.trim() });
-$('model').onchange = () => saveSettings({ model: $('model').value });
-$('btn-forget').onclick = async () => { await saveSettings({ key: '', model: '' }); $('key').value = ''; $('model').innerHTML = '<option value="">Load models first</option>'; toast('Key removed'); };
+$('btn-settings').onclick = async () => { fillForm(); await updateNanoLine(); $('settings').showModal(); };
+const dlg = $('settings');
+function cancelSettings() { fillForm(); if (dlg.open) dlg.close(); }
+$('btn-cancel').onclick = cancelSettings;
+$('btn-close').onclick = cancelSettings;
+dlg.addEventListener('cancel', (e) => { e.preventDefault(); cancelSettings(); }); // Esc
+dlg.addEventListener('click', (e) => { if (e.target === dlg) cancelSettings(); }); // click outside
+$('btn-save').onclick = async (e) => {
+  e.preventDefault();
+  const f = readForm();
+  if (f.mode === 'byok' && !f.key) return toast('Add your API key, or pick another mode');
+  await saveSettings(f);
+  dlg.close(); toast('Settings saved');
+};
+document.querySelectorAll('input[name=mode]').forEach((r) => r.onchange = syncSettingsUI);
+$('provider').onchange = () => { $('model').innerHTML = '<option value="">Load models first</option>'; };
+$('btn-forget').onclick = () => { $('key').value = ''; $('model').innerHTML = '<option value="">Load models first</option>'; toast('Key cleared. Press Save to remove it.'); };
 $('btn-models').onclick = async () => {
   const provider = $('provider').value, key = $('key').value.trim();
   if (!key) return toast('Paste your API key first');
   const origin = PROVIDERS[provider].host + '*';
   const granted = await chrome.permissions.request({ origins: [origin] });
   if (!granted) return toast('Permission needed to reach ' + PROVIDERS[provider].label);
-  await saveSettings({ provider, key });
   $('btn-models').textContent = 'Connecting…';
   try {
     const ids = await listModels(provider, key);
     const def = pickDefaultModel(provider, ids);
     $('model').innerHTML = ids.sort().map((id) => `<option ${id === def ? 'selected' : ''}>${escapeHtml(id)}</option>`).join('');
-    await saveSettings({ model: def });
-    toast(`Connected. Using ${def}`);
+    toast(`Connected. Press Save to use ${def}`);
   } catch (e) { toast('Could not connect: ' + e.message); }
   finally { $('btn-models').textContent = 'Connect & load models'; }
 };

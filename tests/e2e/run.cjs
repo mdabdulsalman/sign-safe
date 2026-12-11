@@ -72,6 +72,21 @@ const path = require('path').resolve(__dirname, '../..'); const OUT = process.en
   await panel.click('.seg[data-t=contract]');
   await panel.waitForTimeout(300);
   console.log('switched to contract', await panel.textContent('#verdict'), 'email hidden', await panel.$eval('#btn-email', (b) => b.hidden));
+  // Settings: Cancel / Esc / ✕ discard, Save stores
+  const mode = () => panel.$eval('input[name=mode]:checked', (i) => i.value);
+  const stored = () => panel.evaluate(async () => (await chrome.storage.local.get('mode')).mode || 'auto');
+  for (const how of ['cancel', 'esc', 'x']) {
+    await panel.click('#btn-settings'); await panel.check('input[name=mode][value=rules]');
+    if (how === 'cancel') await panel.click('#btn-cancel'); else if (how === 'esc') await panel.keyboard.press('Escape'); else await panel.click('#btn-close');
+    await panel.waitForTimeout(150);
+    await panel.click('#btn-settings');
+    console.log('after', how, 'form', await mode(), 'stored', await stored(), 'open', await panel.$eval('#settings', (d) => d.open));
+    await panel.click('#btn-cancel');
+  }
+  await panel.click('#btn-settings'); await panel.check('input[name=mode][value=rules]');
+  await panel.screenshot({ path: OUT + '/07-settings-buttons.png' });
+  await panel.click('#btn-save'); await panel.waitForTimeout(150);
+  console.log('after save stored', await stored(), 'open', await panel.$eval('#settings', (d) => d.open));
   console.log('errors', JSON.stringify(errors, null, 1));
   await ctx.close();
 })().catch((e) => { console.error(e); process.exit(1); });
