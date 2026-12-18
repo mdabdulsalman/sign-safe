@@ -1,0 +1,21 @@
+SNAPCART SHOPPING APP - PRIVACY POLICY
+
+1. Who we are. SnapCart Inc. ("SnapCart") runs the SnapCart shopping app. This policy explains what information we collect and how we use it.
+
+2. Information you give us. When you create an account we collect your name, email address, delivery address and payment details. Payment card numbers are processed by our payment provider and are not stored on our servers.
+
+3. Information collected automatically. We collect your device type, app version, approximate location and the products you view, so the app works properly and shows relevant items.
+
+4. How we use information. We use your information to process orders, deliver products, provide customer support and prevent fraud.
+
+5. Sharing with partners. We may sell your personal information, including your purchase history and location, to advertising partners and data brokers.
+
+6. Data retention. We keep your personal information indefinitely, even after you delete your account.
+
+7. Your choices. You can turn off marketing emails at any time using the unsubscribe link in any email, and you can turn off location access in your phone settings.
+
+8. Security. We use encryption in transit and access controls to protect your information.
+
+9. Children. SnapCart is not intended for children under 13, and we do not knowingly collect their information.
+
+10. Contact. Questions about this policy can be sent to our privacy team through the Help page in the app.

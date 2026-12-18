@@ -1,0 +1,19 @@
+CLOUDNOTE SOFTWARE - TERMS OF SERVICE
+
+1. Acceptance. By creating an account or using the CloudNote service, you agree to these Terms. If you use CloudNote for a company, you confirm you may accept these Terms on its behalf.
+
+2. Your account. You are responsible for keeping your password secure and for all activity under your account. Tell us promptly if you suspect unauthorised access.
+
+3. Subscription and billing. Paid plans are billed monthly or yearly in advance. You can cancel at any time from your account settings, and your plan stays active until the end of the paid period.
+
+4. Your content. You keep ownership of the notes and files you upload. You give us permission to store and display them only to provide the service to you.
+
+5. Changes to these Terms. We may change these Terms at any time without notice, and your continued use of the service means you accept the changes.
+
+6. Availability. We aim to keep CloudNote available 99.5% of the time, excluding planned maintenance announced in advance.
+
+7. Limitation of liability. Our total liability for any claim arising from the service shall not exceed the amount of $10.
+
+8. Acceptable use. You must not use CloudNote to store unlawful content, send spam or attempt to break the security of the service.
+
+9. Governing law. These Terms are governed by the laws of the State of Delaware.

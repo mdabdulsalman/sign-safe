@@ -30,6 +30,8 @@
     <button id="btn-paste-go" class="primary small">Check pasted text</button>
   </div>
   <p class="hint">Tip: select a clause on any page, right-click, then "Check selected text with Sign-Safe".</p>
+  <p class="hint sm-cta">No API key, or no space to download Chrome's built-in AI?
+    <a href="#sm" class="sm-go">Use the System Model</a> for a faster experience.</p>
 </section>
 
 <section id="status" class="status" hidden>
@@ -37,6 +39,27 @@
 </section>
 
 <section id="error" class="error" hidden></section>
+
+<section id="sm" class="card sm">
+  <h2 class="sm-title">System Model <small>no API key or download needed</small></h2>
+  <p class="sm-note">Your text is sent to a cloud AI provider (Google by default) to be checked, and free AI services may use it to improve their products. Avoid using it for confidential contracts.</p>
+  <button id="sm-run" class="primary">Check with System Model</button>
+  <div id="sm-status" class="engine"></div>
+  <pre id="sm-live" class="sm-live" hidden></pre>
+  <p id="sm-summary" class="sm-summary" hidden></p>
+  <ol id="sm-clauses" class="findings"></ol>
+  <details class="sm-tech">
+    <summary>Technical details</summary>
+    <label class="sm-pick">AI model
+      <select id="sm-model">
+        <option value="gemini">Google Gemini 3.5 Flash-Lite (default)</option>
+        <option value="groq">Qwen 3.8 27B on Groq</option>
+      </select>
+    </label>
+    <div id="sm-details">Run a check to see the model, JSON validation, speed and tokens.</div>
+    <label class="sm-force"><input type="checkbox" id="sm-force"> Force one retry (demo)</label>
+  </details>
+</section>
 
 <section id="results" hidden>
   <div class="card scorecard">
@@ -91,6 +114,8 @@
         <span><b>Use my own AI key</b><br>Smarter review. The text goes straight from your browser to the provider you pick, and never to us.</span></label>
     </fieldset>
     <div id="nano-status" class="nano"></div>
+    <p class="hint sm-cta">No API key, or no space to download Chrome's built-in AI?
+      <a href="#sm" class="sm-go">Use the System Model</a> instead.</p>
     <div id="byok" class="byok" hidden>
       <label>Provider
         <select id="provider">
@@ -122,5 +147,6 @@
 </dialog>
 
 <script type="module" src="panel.js"></script>
+<script type="module" src="system-model.js"></script>
 </body>
 </html>
