@@ -1,5 +1,7 @@
 # Sign-Safe System Model: baseline results
 
+▶️ **Demo video (Session 2):** https://youtu.be/fl3WG3kqpNA
+
 Run on 2026-12-18 · 10 documents in [`eval/docs/`](eval/docs/) · answer key [`eval/expected.json`](eval/expected.json) · temperature 0 · free tier for both models · raw numbers in [`eval/results.json`](eval/results.json).
 
 **How each column is measured**

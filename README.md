@@ -2,7 +2,9 @@
 
 **Spot risky contract clauses before you sign — without uploading your contract anywhere.**
 
-▶️ **Demo video:** https://youtu.be/-Fye8-oqkmU
+▶️ **Session 2 demo (System Model with streaming and validated JSON):** https://youtu.be/fl3WG3kqpNA
+
+▶️ **Session 1 demo:** https://youtu.be/-Fye8-oqkmU
 
 Sign-Safe is a Chrome extension for freelancers, consultants and small-business owners. Click the icon on any contract page (or drop in a PDF) and in a second you get:
 
@@ -31,6 +33,8 @@ AI findings are **verified**: if the model quotes text that isn't actually in th
 
 ## System Model: streaming, structured output and a model comparison
 For people with no API key and no room for Chrome's built-in AI, the side panel has a **System Model** box ("Use the System Model" links to it).
+
+▶️ **Demo video:** https://youtu.be/fl3WG3kqpNA
 
 - **Streaming:** the reply appears in the panel while it arrives.
 - **JSON schema:** the model must return `{ summary, clauses: [{ quote, risk, explanation, suggested_rewrite }] }` ([`src/llm/schema.js`](src/llm/schema.js)). Gemini has it enforced by the API; Qwen gets it in the prompt.
