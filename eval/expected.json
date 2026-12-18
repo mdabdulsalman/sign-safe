@@ -1,0 +1,12 @@
+[
+  { "file": "doc01.txt", "type": "Gym membership",      "expect": ["automatically renew", "cancellation fee"] },
+  { "file": "doc02.txt", "type": "SaaS terms",          "expect": ["at any time without notice", "shall not exceed the amount of $10"] },
+  { "file": "doc03.txt", "type": "App privacy policy",  "expect": ["sell your personal information", "indefinitely"] },
+  { "file": "doc04.txt", "type": "Freelance contract",  "expect": ["within 90 days", "created before this agreement"] },
+  { "file": "doc05.txt", "type": "Apartment lease",     "expect": ["non-refundable under any circumstances", "at any time without notice"] },
+  { "file": "doc06.txt", "type": "Job offer",           "expect": ["repay the full cost", "will not work for any company"] },
+  { "file": "doc07.txt", "type": "Online course terms", "expect": ["non-refundable", "binding arbitration"] },
+  { "file": "doc08.txt", "type": "Phone plan",          "expect": ["increase your monthly price at any time", "early termination fee"] },
+  { "file": "doc09.txt", "type": "Car rental",          "expect": ["regardless of cause", "late fee of $150"] },
+  { "file": "doc10.txt", "type": "Fair NDA (no risks)", "expect": [] }
+]

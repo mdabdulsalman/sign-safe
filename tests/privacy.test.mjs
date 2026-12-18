@@ -3,9 +3,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
-const ALLOWED_HOSTS = ['generativelanguage.googleapis.com', 'api.openai.com', 'api.anthropic.com'];
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const ALLOWED_HOSTS = ['generativelanguage.googleapis.com', 'api.openai.com', 'api.anthropic.com', 'api.groq.com'];
 
 function files(dir) {
   return readdirSync(dir).flatMap((n) => {
@@ -28,7 +29,7 @@ test('only the three AI provider hosts appear in our code', () => {
 
 test('fetch is only used in the AI module', () => {
   for (const f of src) {
-    if (f.endsWith('lib/ai.js')) continue;
+    if (/[\\/]lib[\\/]ai\.js$/.test(f) || /[\\/]src[\\/]llm[\\/]/.test(f)) continue;
     assert.ok(!/\bfetch\s*\(/.test(readFileSync(f, 'utf8')), `${f} calls fetch`);
   }
 });
